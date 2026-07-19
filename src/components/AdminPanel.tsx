@@ -85,7 +85,7 @@ export default function AdminPanel() {
   const [replyText, setReplyText] = useState('');
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
-  const [confirmDeleteType, setConfirmDeleteType] = useState<'shipment' | 'flight' | 'ticket' | null>(null);
+  const [confirmDeleteType, setConfirmDeleteType] = useState<'shipment' | 'flight' | 'ticket' | 'user' | null>(null);
 
   const [showManualReceiptForm, setShowManualReceiptForm] = useState(false);
   const [manualReceiptData, setManualReceiptData] = useState({
@@ -263,6 +263,17 @@ export default function AdminPanel() {
   const handleDeleteTicket = async (ticketId: string) => {
     try {
       await api.supportTickets.delete(ticketId);
+      setConfirmDeleteId(null);
+      setConfirmDeleteType(null);
+      refreshData();
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const handleDeleteUser = async (userId: string) => {
+    try {
+      await api.users.delete(userId);
       setConfirmDeleteId(null);
       setConfirmDeleteType(null);
       refreshData();
@@ -1180,8 +1191,9 @@ export default function AdminPanel() {
               <div className="col-span-3 p-4 col-header">Personnel_Name</div>
               <div className="col-span-3 p-4 col-header">Email_Address</div>
               <div className="col-span-2 p-4 col-header">Customer_ID</div>
-              <div className="col-span-2 p-4 col-header">Access_Level</div>
+              <div className="col-span-1 p-4 col-header">Access_Level</div>
               <div className="col-span-2 p-4 col-header">Registry_Date</div>
+              <div className="col-span-1 p-4 col-header text-right">Actions</div>
             </div>
             <div className="flex flex-col divide-y divide-border">
               {users.map((user) => (
@@ -1198,7 +1210,7 @@ export default function AdminPanel() {
                     <span className="sm:hidden text-[9px] text-muted uppercase tracking-widest">Customer_ID</span>
                     {user.customerID}
                   </div>
-                  <div className="col-span-2 sm:p-4 mt-2 sm:mt-0">
+                  <div className="col-span-1 sm:p-4 mt-2 sm:mt-0">
                     <span className={`text-[9px] font-bold uppercase px-2 py-0.5 rounded-sm border ${
                       user.role === 'admin' ? 'bg-primary text-white border-primary' : 'bg-bg text-muted border-border'
                     }`}>
@@ -1208,6 +1220,19 @@ export default function AdminPanel() {
                   <div className="col-span-2 sm:p-4 text-xs font-mono text-muted mt-2 sm:mt-0">
                     <span className="sm:hidden text-[9px] text-muted uppercase tracking-widest mr-2">Registry_Date:</span>
                     {user.createdAt ? format(new Date(user.createdAt), 'yyyy.MM.dd') : 'N/A'}
+                  </div>
+                  <div className="col-span-1 sm:p-4 text-right mt-2 sm:mt-0">
+                    {user.role !== 'admin' && (
+                      <button
+                        onClick={() => {
+                          setConfirmDeleteId(user.uid);
+                          setConfirmDeleteType('user');
+                        }}
+                        className="p-2 hover:bg-rose-50 rounded border border-transparent hover:border-rose-200 text-muted hover:text-rose-600 transition-all opacity-0 group-hover:opacity-100"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                   </div>
                 </div>
               ))}
@@ -1805,7 +1830,7 @@ export default function AdminPanel() {
             <div className="w-16 h-16 bg-rose-100 text-rose-600 rounded-full flex items-center justify-center mx-auto mb-6">
               <Trash2 className="w-8 h-8" />
             </div>
-            <h3 className="text-2xl font-bold mb-2">Delete {confirmDeleteType === 'shipment' ? 'Shipment' : confirmDeleteType === 'flight' ? 'Flight' : 'Ticket'}?</h3>
+            <h3 className="text-2xl font-bold mb-2">Delete {confirmDeleteType === 'shipment' ? 'Shipment' : confirmDeleteType === 'flight' ? 'Flight' : confirmDeleteType === 'user' ? 'User' : 'Ticket'}?</h3>
             <p className="text-muted mb-8">This action cannot be undone. All data for this {confirmDeleteType} will be permanently removed.</p>
             <div className="flex gap-4">
               <button 
@@ -1822,6 +1847,7 @@ export default function AdminPanel() {
                   if (confirmDeleteType === 'shipment') handleDeleteShipment(confirmDeleteId);
                   else if (confirmDeleteType === 'flight') handleDeleteFlight(confirmDeleteId);
                   else if (confirmDeleteType === 'ticket') handleDeleteTicket(confirmDeleteId);
+                  else if (confirmDeleteType === 'user') handleDeleteUser(confirmDeleteId);
                 }}
                 className="btn-primary bg-rose-600 hover:bg-rose-700 border-rose-600 flex-1"
               >

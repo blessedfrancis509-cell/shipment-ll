@@ -118,6 +118,11 @@ export const api = {
         body: JSON.stringify(data),
         credentials: 'include'
       });
+    },
+    async delete(id: string) {
+      const res = await fetch(`/api/users/${id}`, { method: 'DELETE', credentials: 'include' });
+      if (!res.ok) throw new Error('Failed to delete user');
+      return res.json();
     }
   },
   shipments: {

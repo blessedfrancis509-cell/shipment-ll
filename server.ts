@@ -372,14 +372,23 @@ async function startServer() {
     const db = getDb();
     const index = db.users.findIndex((u: any) => u.uid === req.params.id);
     if (index === -1) {
-      // If user doesn't exist in users array (e.g. created via signup but we need to update profile)
-      // Actually signup already adds it. But let's be safe.
       db.users.push(req.body);
     } else {
       db.users[index] = { ...db.users[index], ...req.body };
     }
     saveDb(db);
     broadcast('user_update', { userId: req.params.id });
+    res.json({ success: true });
+  });
+
+  app.delete('/api/users/:id', isAdmin, (req, res) => {
+    const db = getDb();
+    const user = db.users.find((u: any) => u.uid === req.params.id);
+    if (!user) return res.status(404).json({ error: 'User not found' });
+    if (user.role === 'admin') return res.status(400).json({ error: 'Cannot delete admin account' });
+    db.users = db.users.filter((u: any) => u.uid !== req.params.id);
+    saveDb(db);
+    broadcast('user_update', { userId: req.params.id, deleted: true });
     res.json({ success: true });
   });
 
