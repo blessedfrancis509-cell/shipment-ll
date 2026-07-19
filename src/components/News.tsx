@@ -293,7 +293,7 @@ export default function News() {
             className="text-6xl sm:text-9xl font-black tracking-tighter text-primary leading-[0.85] heading-display uppercase"
           >
             {t('news.heading').split(' ').slice(0, -1).join(' ')} <br />
-            <span className="text-muted/30 italic font-serif lowercase">{t('news.heading').split(' ').slice(-1)}</span>.
+            <span className="text-muted/30 italic font-serif lowercase">{t('news.heading').split(' ').slice(-1).join('')}</span>.
           </motion.h1>
         </div>
         <motion.div 

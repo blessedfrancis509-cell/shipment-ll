@@ -184,8 +184,8 @@ export default function Services() {
             className="text-6xl sm:text-9xl font-black tracking-tighter text-primary leading-[0.85] heading-display uppercase"
           >
             {t('services.heading').split(' ').slice(0, -2).join(' ')} <br />
-            <span className="text-muted/30 italic font-serif lowercase">{t('services.heading').split(' ').slice(-2, -1)}</span> <br />
-            {t('services.heading').split(' ').slice(-1)}
+            <span className="text-muted/30 italic font-serif lowercase">{t('services.heading').split(' ').slice(-2, -1).join('')}</span> <br />
+            {t('services.heading').split(' ').slice(-1).join('')}
           </motion.h1>
         </div>
         <motion.div 
