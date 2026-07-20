@@ -7,6 +7,7 @@ export default function SupportButton() {
   const [isOpen, setIsOpen] = useState(false);
   const [sending, setSending] = useState(false);
   const [sent, setSent] = useState(false);
+  const [currentUser, setCurrentUser] = useState<any>(null);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -14,12 +15,31 @@ export default function SupportButton() {
     message: ''
   });
 
+  const handleOpen = async () => {
+    if (!isOpen) {
+      try {
+        const user = await api.auth.me();
+        if (user) {
+          setCurrentUser(user);
+          setFormData(prev => ({
+            ...prev,
+            name: user.name || prev.name,
+            email: user.email || prev.email
+          }));
+        }
+      } catch {}
+    }
+    setIsOpen(!isOpen);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSending(true);
     try {
       await api.supportTickets.create({
         ...formData,
+        userName: currentUser?.name || formData.name,
+        userEmail: currentUser?.email || formData.email,
         status: 'open'
       });
       setSent(true);
@@ -119,7 +139,7 @@ export default function SupportButton() {
       </AnimatePresence>
 
       <button
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={handleOpen}
         className={`w-16 h-16 sm:w-14 sm:h-14 rounded-full flex items-center justify-center shadow-2xl transition-all duration-300 ${
           isOpen ? 'bg-text text-white rotate-90' : 'bg-primary text-white hover:scale-110 active:scale-95'
         }`}

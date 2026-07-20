@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { api } from '../api';
 import { Shipment, UserProfile } from '../types';
-import { Package, Search, User, Mail, Calendar, Shield, Hash, Plus, CheckCircle2, AlertCircle, MapPin, Activity, Plane, ArrowRight, BarChart3, Clock, TrendingUp, Box, Truck, Globe } from 'lucide-react';
+import { Package, Search, User, Mail, Calendar, Shield, Hash, Plus, CheckCircle2, AlertCircle, MapPin, Activity, Plane, ArrowRight, BarChart3, Clock, TrendingUp, Box, Truck, Globe, MessageSquare, Send, Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { motion, AnimatePresence } from 'motion/react';
 import { useI18n } from '../i18n';
@@ -19,7 +19,11 @@ export default function Dashboard({ profile }: DashboardProps) {
   const [claiming, setClaiming] = useState(false);
   const [claimStatus, setClaimStatus] = useState<{ type: 'success' | 'error', message: string } | null>(null);
   const [lastRefreshed, setLastRefreshed] = useState<Date>(new Date());
-  const [activeTab, setActiveTab] = useState<'shipments' | 'flights'>('shipments');
+  const [activeTab, setActiveTab] = useState<'shipments' | 'flights' | 'support'>('shipments');
+  const [tickets, setTickets] = useState<any[]>([]);
+  const [supportForm, setSupportForm] = useState({ subject: '', message: '' });
+  const [sendingSupport, setSendingSupport] = useState(false);
+  const [supportStatus, setSupportStatus] = useState<'success' | 'error' | null>(null);
   const { t } = useI18n();
 
   useEffect(() => {
@@ -27,9 +31,10 @@ export default function Dashboard({ profile }: DashboardProps) {
 
     const fetchData = async () => {
       try {
-        const [sData, fData] = await Promise.all([
+        const [sData, fData, tData] = await Promise.all([
           api.shipments.list(),
-          api.flights.list()
+          api.flights.list(),
+          api.supportTickets.list()
         ]);
         const filteredShipments = sData.filter(s => 
           s.senderId === profile.uid || 
@@ -37,8 +42,12 @@ export default function Dashboard({ profile }: DashboardProps) {
           s.receiverEmail === profile.email
         );
         const filteredFlights = fData.filter(f => f.userIds && f.userIds.includes(profile.uid));
+        const filteredTickets = (tData || []).filter((t: any) => 
+          t.userEmail === profile.email || t.email === profile.email
+        );
         setShipments(filteredShipments);
         setFlights(filteredFlights);
+        setTickets(filteredTickets);
         setLastRefreshed(new Date());
       } catch (error) {
         console.error('Error fetching dashboard data:', error);
@@ -163,9 +172,10 @@ export default function Dashboard({ profile }: DashboardProps) {
   const refreshData = async () => {
     setLoading(true);
     try {
-      const [sData, fData] = await Promise.all([
+      const [sData, fData, tData] = await Promise.all([
         api.shipments.list(),
-        api.flights.list()
+        api.flights.list(),
+        api.supportTickets.list()
       ]);
       const filteredShipments = sData.filter(s => 
         s.senderId === profile?.uid || 
@@ -173,13 +183,44 @@ export default function Dashboard({ profile }: DashboardProps) {
         s.receiverEmail === profile?.email
       );
       const filteredFlights = fData.filter(f => f.userIds && f.userIds.includes(profile?.uid));
+      const filteredTickets = (tData || []).filter((t: any) => 
+        t.userEmail === profile?.email || t.email === profile?.email
+      );
       setShipments(filteredShipments);
       setFlights(filteredFlights);
+      setTickets(filteredTickets);
       setLastRefreshed(new Date());
     } catch (error) {
       console.error('Error refreshing dashboard data:', error);
     } finally {
       setLoading(false);
+    }
+  };
+
+  const handleSendSupport = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!profile || !supportForm.subject.trim() || !supportForm.message.trim()) return;
+    setSendingSupport(true);
+    setSupportStatus(null);
+    try {
+      const newTicket = await api.supportTickets.create({
+        name: profile.name,
+        email: profile.email,
+        userName: profile.name,
+        userEmail: profile.email,
+        subject: supportForm.subject,
+        message: supportForm.message,
+        status: 'open'
+      });
+      setTickets(prev => [newTicket, ...prev]);
+      setSupportForm({ subject: '', message: '' });
+      setSupportStatus('success');
+      setTimeout(() => setSupportStatus(null), 3000);
+    } catch (error) {
+      setSupportStatus('error');
+      setTimeout(() => setSupportStatus(null), 3000);
+    } finally {
+      setSendingSupport(false);
     }
   };
 
@@ -361,6 +402,7 @@ export default function Dashboard({ profile }: DashboardProps) {
             {[
               { id: 'shipments' as const, label: t('dash.shipments'), icon: Package, count: filteredShipments.length },
               { id: 'flights' as const, label: t('dash.flights'), icon: Plane, count: flights.length },
+              { id: 'support' as const, label: 'Support', icon: MessageSquare, count: tickets.length },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -532,6 +574,107 @@ export default function Dashboard({ profile }: DashboardProps) {
                   </motion.div>
                 ))
               )}
+            </div>
+          )}
+
+          {/* Support Tab */}
+          {activeTab === 'support' && (
+            <div className="flex flex-col gap-6">
+              <motion.div
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="bg-white border border-primary/5 p-6 sm:p-8 flex flex-col gap-6"
+              >
+                <div className="flex items-center gap-4">
+                  <div className="w-10 h-10 bg-accent/10 rounded-xl flex items-center justify-center">
+                    <Send className="w-5 h-5 text-accent" />
+                  </div>
+                  <div className="flex flex-col">
+                    <h3 className="text-lg font-black text-primary heading-display uppercase tracking-tight">Contact Support</h3>
+                    <p className="text-[10px] font-bold text-muted uppercase tracking-widest">Send us a message</p>
+                  </div>
+                </div>
+                <form onSubmit={handleSendSupport} className="flex flex-col gap-4">
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-[10px] font-bold text-muted uppercase tracking-widest">Subject</label>
+                    <input 
+                      type="text" required
+                      value={supportForm.subject} onChange={e => setSupportForm({...supportForm, subject: e.target.value})}
+                      placeholder="Brief description of your issue"
+                      className="input-modern py-3 text-sm"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <label className="text-[10px] font-bold text-muted uppercase tracking-widest">Message</label>
+                    <textarea 
+                      required
+                      value={supportForm.message} onChange={e => setSupportForm({...supportForm, message: e.target.value})}
+                      placeholder="Describe your issue in detail..."
+                      className="input-modern py-3 text-sm min-h-[120px] resize-none"
+                    />
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <button type="submit" disabled={sendingSupport} className="btn-primary py-3 px-8">
+                      {sendingSupport ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                      Send Message
+                    </button>
+                    {supportStatus === 'success' && (
+                      <span className="text-sm font-bold text-emerald-600">Message sent successfully!</span>
+                    )}
+                    {supportStatus === 'error' && (
+                      <span className="text-sm font-bold text-rose-600">Failed to send. Please try again.</span>
+                    )}
+                  </div>
+                </form>
+              </motion.div>
+
+              <div className="flex flex-col gap-4">
+                <div className="flex items-center gap-4">
+                  <div className="h-[1px] w-8 bg-accent"></div>
+                  <span className="text-[10px] font-bold text-accent uppercase tracking-[0.2em]">Your Tickets ({tickets.length})</span>
+                </div>
+                {tickets.length === 0 ? (
+                  <div className="py-16 text-center border-2 border-dashed border-primary/10 flex flex-col items-center gap-4">
+                    <MessageSquare className="w-12 h-12 text-primary/10" />
+                    <p className="text-sm font-bold text-muted uppercase tracking-widest">No support tickets yet</p>
+                    <p className="text-xs text-muted/60">Send us a message above and we'll get back to you.</p>
+                  </div>
+                ) : (
+                  tickets.map((ticket, i) => (
+                    <motion.div
+                      key={ticket.id}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: i * 0.05 }}
+                      className="bg-white border border-primary/5 p-5 sm:p-6 flex flex-col gap-4 hover:border-accent/20 transition-all"
+                    >
+                      <div className="flex flex-col sm:flex-row justify-between items-start gap-3">
+                        <div className="flex items-center gap-3">
+                          <div className={`w-2.5 h-2.5 rounded-full ${
+                            ticket.status === 'open' ? 'bg-amber-500 animate-pulse' : 
+                            ticket.status === 'pending' ? 'bg-blue-500' : 'bg-emerald-500'
+                          }`} />
+                          <div className="flex flex-col">
+                            <span className="text-sm font-black text-primary heading-display uppercase">{ticket.subject}</span>
+                            <span className="text-[10px] font-bold text-muted uppercase tracking-widest">
+                              {ticket.status} · {ticket.createdAt ? format(new Date(ticket.createdAt), 'MMM dd, yyyy HH:mm') : ''}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="font-mono text-sm text-muted leading-relaxed border-l-2 border-primary/10 pl-4 py-2">
+                        {ticket.message}
+                      </div>
+                      {ticket.reply && (
+                        <div className="bg-primary/5 border border-primary/10 p-4 flex flex-col gap-2">
+                          <span className="text-[10px] font-bold text-accent uppercase tracking-widest">Admin Reply</span>
+                          <p className="text-sm text-primary font-medium">{ticket.reply}</p>
+                        </div>
+                      )}
+                    </motion.div>
+                  ))
+                )}
+              </div>
             </div>
           )}
         </div>
