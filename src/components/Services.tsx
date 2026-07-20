@@ -15,6 +15,7 @@ const services = [
     title: 'Air Freight',
     tagline: 'Speed Meets Security',
     description: 'Time-critical air cargo solutions with priority handling on 200+ global routes. Dedicated freighter capacity and belly-space on commercial flights.',
+    image: 'https://images.unsplash.com/photo-1436491865332-7a61a109db05?w=800&h=500&fit=crop&auto=format',
     features: [
       'Next-flight-out capability from 40+ major hubs',
       'Charter solutions for oversized and project cargo',
@@ -32,6 +33,7 @@ const services = [
     title: 'Ocean Freight',
     tagline: 'Global Reach, Local Expertise',
     description: 'FCL and LCL services across all major trade lanes with NVOCC capabilities. Strategic carrier alliances ensure space protection and competitive rates.',
+    image: 'https://images.unsplash.com/photo-1494412651409-8963ce7935a7?w=800&h=500&fit=crop&auto=format',
     features: [
       'Weekly sailings on 50+ core trade lanes',
       'Direct contracts with top 10 global carriers',
@@ -49,6 +51,7 @@ const services = [
     title: 'Road & Rail',
     tagline: 'Last-Mile Precision',
     description: 'European and North American surface transport network with owned fleet and vetted partners. First/last mile, cross-dock, and distribution.',
+    image: 'https://images.unsplash.com/photo-1601584115197-04ecc0da31d7?w=800&h=500&fit=crop&auto=format',
     features: [
       'Owned fleet: 200+ GPS-tracked vehicles',
       'ADR certified dangerous goods transport',
@@ -66,6 +69,7 @@ const services = [
     title: 'Pharma & Life Sciences',
     tagline: 'Zero-Tolerance Cold Chain',
     description: 'GDP-compliant logistics for pharmaceuticals, biologics, clinical trials, and medical devices. Validated lanes with full regulatory audit trails.',
+    image: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=800&h=500&fit=crop&auto=format',
     features: [
       'Validated thermal packaging (-80°C to +25°C)',
       'Real-time temp/location/humidity monitoring',
@@ -83,6 +87,7 @@ const services = [
     title: 'High-Value & Secure',
     tagline: 'Asset-Level Protection',
     description: 'Specialized handling for luxury goods, electronics, artwork, jewelry, and sensitive technology. TAPA TSR Level 1 facilities and armed escort options.',
+    image: 'https://images.unsplash.com/photo-1558618666-fcd25c85f82e?w=800&h=500&fit=crop&auto=format',
     features: [
       'TAPA TSR Level 1 certified facilities (36 hubs)',
       'Armed escort and convoy services (where legal)',
@@ -100,6 +105,7 @@ const services = [
     title: 'Customs & Compliance',
     tagline: 'Borderless Clearance',
     description: 'Global customs brokerage with AEO-certified teams in 30+ countries. Automated filing, classification, duty optimization, and regulatory advisory.',
+    image: 'https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=800&h=500&fit=crop&auto=format',
     features: [
       'Automated entry filing (ABI/CHIEF/ATLAS/NCTS)',
       'HS classification and binding rulings',
@@ -117,6 +123,7 @@ const services = [
     title: 'Warehousing & Distribution',
     tagline: 'Smart Storage Solutions',
     description: '2M+ sq ft of strategically located warehousing with WMS integration, value-added services, and e-commerce fulfillment capabilities.',
+    image: 'https://images.unsplash.com/photo-1553413077-190dd305871c?w=800&h=500&fit=crop&auto=format',
     features: [
       'WMS with real-time inventory visibility',
       'Pick/pack/kitting and light assembly',
@@ -134,6 +141,7 @@ const services = [
     title: 'Digital Platform',
     tagline: 'Visibility & Intelligence',
     description: 'SwiftTrack ONE: Unified TMS/WMS/OMS platform with predictive analytics, API ecosystem, and white-label client portals.',
+    image: 'https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&h=500&fit=crop&auto=format',
     features: [
       'End-to-end shipment visibility (multi-modal)',
       'Predictive ETA with ML confidence scoring',
@@ -221,8 +229,12 @@ export default function Services() {
               className="group bg-white border border-primary/5 hover:border-accent/30 overflow-hidden flex flex-col transition-all duration-500"
             >
               <div className="relative aspect-[4/3] bg-primary/5 overflow-hidden">
-                <service.icon className="absolute inset-0 w-full h-full text-primary/10 flex items-center justify-center group-hover:scale-110 group-hover:rotate-6 transition-transform duration-700" />
-                <div className="absolute inset-0 bg-gradient-to-t from-primary/20 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                <img src={service.image} alt={service.title} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+                <div className="absolute inset-0 bg-gradient-to-t from-primary/60 via-primary/10 to-transparent" />
+                <div className="absolute bottom-4 left-4 right-4 z-10">
+                  <service.icon className="w-8 h-8 text-white mb-2" />
+                  <span className="text-micro font-bold text-white/80 uppercase tracking-widest">{service.tagline}</span>
+                </div>
               </div>
               <div className="p-6 flex flex-col flex-1 gap-4">
                 <div className="flex items-center gap-2">
@@ -290,17 +302,22 @@ export default function Services() {
                   </div>
                 </div>
               </div>
-              <div className="flex-1 bg-white border border-primary/5 p-8 relative overflow-hidden group">
-                <div className="absolute inset-0 bg-gradient-to-r from-accent/5 via-transparent to-primary/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                <div className="relative flex flex-col gap-6">
-                  {service.specs.map((spec, si) => (
-                    <div key={si} className="flex items-center gap-4 p-4 border border-primary/5 hover:border-accent/30 transition-colors relative z-10">
-                      <div className="w-10 h-10 bg-primary/5 rounded-lg flex items-center justify-center">
-                        <BadgeCheck className="w-5 h-5 text-accent" />
+              <div className="flex-1 bg-white border border-primary/5 relative overflow-hidden group">
+                <div className="relative aspect-[16/10] overflow-hidden">
+                  <img src={service.image} alt={service.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-primary/40 via-transparent to-transparent" />
+                </div>
+                <div className="p-8 relative">
+                  <div className="relative flex flex-col gap-4">
+                    {service.specs.map((spec, si) => (
+                      <div key={si} className="flex items-center gap-4 p-4 border border-primary/5 hover:border-accent/30 transition-colors">
+                        <div className="w-10 h-10 bg-primary/5 rounded-lg flex items-center justify-center">
+                          <BadgeCheck className="w-5 h-5 text-accent" />
+                        </div>
+                        <span className="font-bold text-sm text-primary uppercase tracking-widest">{spec}</span>
                       </div>
-                      <span className="font-bold text-sm text-primary uppercase tracking-widest">{spec}</span>
-                    </div>
-                  ))}
+                    ))}
+                  </div>
                 </div>
               </div>
             </motion.div>

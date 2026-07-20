@@ -14,6 +14,7 @@ interface NewsItem {
   author: string;
   readTime: string;
   featured: boolean;
+  image: string;
 }
 
 const categories = [
@@ -49,7 +50,8 @@ Operations at all 12 hubs commenced on March 1, 2026, with full SLA compliance e
     publishedAt: '2026-03-15T08:00:00Z',
     author: 'Sarah Chen, VP Global Operations',
     readTime: '4 min read',
-    featured: true
+    featured: true,
+    image: 'https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=800&h=500&fit=crop&auto=format'
   },
   {
     id: '2',
@@ -73,7 +75,8 @@ Clients can access the new routing intelligence via the SwiftTrack dashboard und
     publishedAt: '2026-03-08T14:30:00Z',
     author: 'Dr. Marcus Webb, CTO',
     readTime: '5 min read',
-    featured: true
+    featured: true,
+    image: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?w=800&h=500&fit=crop&auto=format'
   },
   {
     id: '3',
@@ -96,7 +99,8 @@ For detailed guidance, visit our Compliance Center or contact your dedicated acc
     publishedAt: '2026-02-28T10:00:00Z',
     author: 'Compliance Team',
     readTime: '3 min read',
-    featured: false
+    featured: false,
+    image: 'https://images.unsplash.com/photo-1494412574643-ff11b0a5eb19?w=800&h=500&fit=crop&auto=format'
   },
   {
     id: '4',
@@ -124,7 +128,8 @@ Certificates are available for client audit purposes via the SwiftTrack Complian
     publishedAt: '2026-02-20T09:00:00Z',
     author: 'James Morrison, CSO',
     readTime: '3 min read',
-    featured: false
+    featured: false,
+    image: 'https://images.unsplash.com/photo-1563013544-824ae1b704d3?w=800&h=500&fit=crop&auto=format'
   },
   {
     id: '5',
@@ -148,7 +153,8 @@ SwiftTrack Pharma is initially available on lanes between North America, Europe,
     publishedAt: '2026-02-12T12:00:00Z',
     author: 'Dr. Elena Vasquez, Head of Pharma Logistics',
     readTime: '4 min read',
-    featured: true
+    featured: true,
+    image: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=800&h=500&fit=crop&auto=format'
   },
   {
     id: '6',
@@ -179,7 +185,8 @@ The full report with regional breakdowns and specific IOCs (Indicators of Compro
     publishedAt: '2026-01-31T16:00:00Z',
     author: 'Global Security Operations Center',
     readTime: '6 min read',
-    featured: false
+    featured: false,
+    image: 'https://images.unsplash.com/photo-1550751827-4bd374c3f58b?w=800&h=500&fit=crop&auto=format'
   },
   {
     id: '7',
@@ -204,7 +211,8 @@ All features are available immediately at no additional cost to Pro and Enterpri
     publishedAt: '2026-01-22T11:00:00Z',
     author: 'Product Team',
     readTime: '3 min read',
-    featured: false
+    featured: false,
+    image: 'https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=800&h=500&fit=crop&auto=format'
   },
   {
     id: '8',
@@ -231,7 +239,8 @@ Service launches April 1, 2026, with dedicated capacity allocations for SwiftTra
     publishedAt: '2026-01-15T09:00:00Z',
     author: 'Partnerships Team',
     readTime: '4 min read',
-    featured: true
+    featured: true,
+    image: 'https://images.unsplash.com/photo-1494412651409-8963ce7935a7?w=800&h=500&fit=crop&auto=format'
   }
 ];
 
@@ -343,8 +352,8 @@ export default function News() {
               className="group bg-white border border-primary/5 hover:border-accent/30 overflow-hidden cursor-pointer transition-all duration-500"
             >
               <div className="relative aspect-[16/10] overflow-hidden bg-primary/5">
-                <div className="absolute inset-0 bg-gradient-to-t from-primary/20 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-                <CategoryIcon category={article.category} className="absolute top-4 left-4 z-10" />
+                <img src={article.image} alt={article.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                <div className="absolute inset-0 bg-gradient-to-t from-primary/40 via-transparent to-transparent"></div>
                 <span className={`absolute top-4 right-4 z-10 text-micro font-bold uppercase tracking-widest px-3 py-1 rounded ${article.category === 'security' ? 'bg-rose-500/90 text-white' : article.category === 'announcement' ? 'bg-primary text-white' : article.category === 'update' ? 'bg-accent text-white' : 'bg-blue-500/90 text-white'}`}>
                   {article.category.toUpperCase()}
                 </span>
@@ -390,30 +399,36 @@ export default function News() {
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.05 }}
               onClick={() => setSelectedArticle(article)}
-              className="group bg-white border border-primary/5 hover:border-accent/30 hover:bg-primary/5 p-8 flex flex-col gap-6 cursor-pointer transition-all duration-500"
+              className="group bg-white border border-primary/5 hover:border-accent/30 hover:bg-primary/5 flex flex-col cursor-pointer transition-all duration-500 overflow-hidden"
             >
-              <div className="flex items-center gap-3">
-                <CategoryIcon category={article.category} className="text-accent" />
-                <span className="text-micro font-bold uppercase tracking-widest text-muted">{article.category}</span>
-              </div>
-              <div className="flex items-center gap-4 text-micro font-mono text-muted">
-                <Calendar className="w-3 h-3" />
-                <span>{formatDate(article.publishedAt)}</span>
-                <span>•</span>
-                <span>{article.readTime}</span>
-              </div>
-              <h3 className="text-xl font-black text-primary heading-display leading-tight group-hover:text-accent transition-colors line-clamp-2">
-                {article.title}
-              </h3>
-              <p className="text-sm text-muted leading-relaxed line-clamp-2 flex-1">
-                {article.excerpt}
-              </p>
-              <div className="flex items-center justify-between pt-4 border-t border-primary/5">
-                <span className="text-micro font-medium text-muted uppercase tracking-widest">
-                  {article.author.split(',')[0]}
+              <div className="relative aspect-[16/9] overflow-hidden bg-primary/5">
+                <img src={article.image} alt={article.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+                <div className="absolute inset-0 bg-gradient-to-t from-primary/30 via-transparent to-transparent"></div>
+                <span className={`absolute top-3 right-3 text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded ${article.category === 'security' ? 'bg-rose-500/90 text-white' : article.category === 'announcement' ? 'bg-primary text-white' : article.category === 'update' ? 'bg-accent text-white' : 'bg-blue-500/90 text-white'}`}>
+                  {article.category}
                 </span>
-                <div className="flex items-center gap-1 text-accent font-bold text-xs uppercase tracking-widest group-hover:gap-3 transition-all">
-                  <ArrowRight className="w-4 h-4" />
+              </div>
+              <div className="p-6 flex flex-col gap-4 flex-1">
+                <div className="flex items-center gap-4 text-micro font-mono text-muted">
+                  <Calendar className="w-3 h-3" />
+                  <span>{formatDate(article.publishedAt)}</span>
+                  <span>•</span>
+                  <span>{article.readTime}</span>
+                </div>
+                <h3 className="text-xl font-black text-primary heading-display leading-tight group-hover:text-accent transition-colors line-clamp-2">
+                  {article.title}
+                </h3>
+                <p className="text-sm text-muted leading-relaxed line-clamp-2 flex-1">
+                  {article.excerpt}
+                </p>
+                <div className="flex items-center justify-between pt-4 border-t border-primary/5">
+                  <span className="text-micro font-medium text-muted uppercase tracking-widest">
+                    {article.author.split(',')[0]}
+                  </span>
+                  <div className="flex items-center gap-1 text-accent font-bold text-xs uppercase tracking-widest group-hover:gap-3 transition-all">
+                    <span>Read</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </div>
                 </div>
               </div>
             </motion.article>
